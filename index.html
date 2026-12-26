@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="台灣自駕 v7">
+<meta name="theme-color" content="#2C4A52">
+<title>桃園・三峽・鶯歌・新竹 5天半親子自駕攻略 (v7)</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --surface-soft: #F0F3F2;
+    --primary: #2C4A52;
+    --primary-mid: #3F646E;
+    --primary-soft: #E8EFEA;
+    --text: #1F2933;
+    --text-muted: #5A6770;
+    --border: #E1E5E3;
+    --ok-bg: #E6F4EA;
+    --ok-fg: #1E5E35;
+    --warn-bg: #FFF4DF;
+    --warn-fg: #92400E;
+    --alert-bg: #FDECEC;
+    --alert-fg: #9B1C1C;
+    --info-bg: #EAF2F8;
+    --info-fg: #1D4E7A;
+    --map-bg: #1D5E96;
+    --map-fg: #FFFFFF;
+    --radius: 16px;
+    --radius-sm: 12px;
+    --shadow: 0 2px 10px rgba(24, 39, 44, 0.06);
+    --shadow-lg: 0 12px 32px rgba(17, 29, 33, 0.22);
+    --nav-h: 66px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 720px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    padding-bottom: calc(var(--nav-h) + var(--safe-b) + 28px);
+    position: relative;
+  }
+
+  /* Header */
+  .top-header {
+    background: linear-gradient(135deg, #243F46 0%, #345963 100%);
+    color: #fff;
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 12px rgba(20, 38, 43, 0.16);
+  }
+  .header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1.25;
+  }
+  .brand-sub {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #D7E5E2;
+  }
+  .countdown-pill {
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Quick meta strip */
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 16px 0;
+  }
+  .meta-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 11.5px;
+    color: var(--primary);
+    padding: 4px 10px;
+    font-weight: 600;
+  }
+
+  /* Scrollable Day / Filter Pills */
+  .pill-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 16px 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pill-bar::-webkit-scrollbar { display: none; }
+  .pill-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pill-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(44, 74, 82, 0.25);
+  }
+  .pill-btn.sub {
+    padding: 6px 12px;
+    font-size: 12px;
+    min-height: 34px;
+  }
+  .pill-btn.sub.active {
+    background: var(--primary-mid);
+    border-color: var(--primary-mid);
+  }
+
+  /* Views */
+  .view { display: none; padding: 8px 14px 18px; }
+  .view.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Search box */
+  .search-wrap {
+    padding: 8px 16px 2px;
+  }
+  .search-input {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 14px 0 38px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235A6770' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 12px center;
+  }
+  .search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(44, 74, 82, 0.12);
+  }
+
+  /* Day Summary Hero */
+  .day-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .day-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .day-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .day-title {
+    margin: 2px 0 4px;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .weather-box {
+    background: var(--info-bg);
+    color: var(--info-fg);
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    flex-shrink: 0;
+    line-height: 1.3;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    line-height: 1.35;
+  }
+  .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .b-warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .b-alert { background: var(--alert-bg); color: var(--alert-fg); }
+  .b-info { background: var(--info-bg); color: var(--info-fg); }
+  .b-primary { background: var(--primary-soft); color: var(--primary); }
+  .b-gray { background: #ECEFF1; color: #4B5563; }
+
+  .hero-alert {
+    margin-top: 10px;
+    background: var(--alert-bg);
+    border-left: 4px solid #C53030;
+    color: #7F1D1D;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .hero-tip {
+    margin-top: 8px;
+    background: var(--warn-bg);
+    border-left: 4px solid #D97706;
+    color: #78350F;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .hero-hotel {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hero-jump-btn {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: none;
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  /* Timeline Cards */
+  .section-hdr {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 16px 2px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .section-hdr span.count {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: #E9ECEB;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .card.backup {
+    background: #FCFBF8;
+    border-style: dashed;
+    border-color: #D4CFC3;
+  }
+  .card.highlight-free {
+    border-left: 4px solid #1E824C;
+  }
+  .card.highlight-warn {
+    border-left: 4px solid #C53030;
+  }
+  .card.highlight-rest {
+    border-left: 4px solid #1D5E96;
+  }
+
+  .drive-connector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+    position: relative;
+  }
+  .drive-connector::before {
+    content: "";
+    width: 2px;
+    height: 18px;
+    background: #CBD3D1;
+    border-radius: 2px;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .time-pill {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 750;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .card-sub {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .card-note {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: #334148;
+    line-height: 1.5;
+  }
+  .card-hours {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Inline Action Buttons */
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 11px;
+  }
+  .actions.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .act-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--primary);
+    border-radius: 10px;
+    padding: 9px 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-decoration: none;
+    transition: transform 0.08s ease, background 0.15s ease;
+    white-space: nowrap;
+  }
+  .act-btn:active { transform: scale(0.97); }
+  .act-btn.map {
+    background: var(--map-bg);
+    color: var(--map-fg);
+    border-color: var(--map-bg);
+  }
+  .act-btn.contact {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    border-color: #C7E4CF;
+  }
+  .act-btn.disabled {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+
+  /* Checklist */
+  .progress-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #E5ECE9;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2C4A52, #2F855A);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .reset-link {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .check-item.done {
+    background: #F4F8F5;
+    border-color: #CCE0D2;
+  }
+  .check-item.done .check-text {
+    text-decoration: line-through;
+    color: #6B7280;
+  }
+  .check-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 2px solid #9AA8A5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 14px;
+    font-weight: 900;
+    color: transparent;
+    background: #fff;
+  }
+  .check-item.done .check-box {
+    background: #1E7E46;
+    border-color: #1E7E46;
+    color: #fff;
+  }
+  .check-body { flex: 1; min-width: 0; }
+  .check-text { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .check-note { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+  .check-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 7px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* Emergency Grid */
+  .emg-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .emg-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: var(--shadow);
+  }
+  .emg-num {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--alert-fg);
+  }
+  .emg-lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 720px;
+    height: calc(var(--nav-h) + var(--safe-b));
+    padding-bottom: var(--safe-b);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 60;
+    box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.06);
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 6px 2px;
+    position: relative;
+  }
+  .nav-btn .ico { font-size: 19px; line-height: 1; }
+  .nav-btn.active {
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .nav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 34px;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 0 0 4px 4px;
+  }
+
+  /* Bottom Sheet Modal */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 28, 0.48);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    animation: bgFade 0.16s ease;
+  }
+  .sheet-backdrop.open { display: flex; }
+  @keyframes bgFade { from { opacity: 0; } to { opacity: 1; } }
+
+  .sheet {
+    width: 100%;
+    max-width: 720px;
+    background: var(--surface);
+    border-radius: 22px 22px 0 0;
+    padding: 10px 18px calc(22px + var(--safe-b));
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.2s cubic-bezier(0.2, 0.9, 0.25, 1);
+    max-height: 82vh;
+    overflow-y: auto;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .sheet-handle {
+    width: 42px;
+    height: 4px;
+    background: #D1D5DB;
+    border-radius: 999px;
+    margin: 0 auto 12px;
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sheet-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .sheet-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #F1F3F2;
+    font-size: 18px;
+    color: var(--text);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sheet-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+  }
+  .sheet-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.4px;
+  }
+  .sheet-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .sheet-btn-stack {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .sheet-cta {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    background: var(--surface-soft);
+    color: var(--primary);
+  }
+  .sheet-cta.primary {
+    background: var(--map-bg);
+    color: #fff;
+    border-color: var(--map-bg);
+  }
+  .sheet-cta.call {
+    background: var(--ok-fg);
+    color: #fff;
+    border-color: var(--ok-fg);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 78px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #1F2933;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 200;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Backup section inside Itinerary */
+  .details-acc {
+    background: var(--surface);
+    border: 1px solid #D5CEC0;
+    border-radius: var(--radius);
+    margin-top: 14px;
+    overflow: hidden;
+  }
+  .details-acc summary {
+    padding: 13px 15px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--warn-fg);
+    background: #FFF9ED;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .details-acc summary::-webkit-details-marker { display: none; }
+  .details-body { padding: 10px 12px 4px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .excluded-card {
+    background: #F3F4F6;
+    border: 1px solid #E2E4E8;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .excluded-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #4B5563;
+    text-decoration: line-through;
+  }
+  .excluded-why {
+    font-size: 12px;
+    color: #6B7280;
+    margin-top: 3px;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    padding: 16px 14px 4px;
+  }
+
+  @media (min-width: 721px) {
+    body { background: #E9E6DE; }
+    .app-shell { box-shadow: 0 0 40px rgba(0, 0, 0, 0.08); }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-header">
+    <div class="header-row">
+      <div>
+        <h1 class="brand-title">桃園・三峽・鶯歌・新竹 自駕攻略</h1>
+        <p class="brand-sub">2026/12/28（一）10:10 抵台 → 2027/01/02（六）13:10 離台・v7</p>
+      </div>
+      <div class="countdown-pill" id="countdownPill">計算中…</div>
+    </div>
+  </header>
+
+  <div class="meta-strip">
+    <span class="meta-chip">🚗 5人車自駕</span>
+    <span class="meta-chip">👨‍👩‍👧‍👦 2大＋16歲＋7歲(130cm)</span>
+    <span class="meta-chip">👥 Day 1–2 會合共 8人</span>
+    <span class="meta-chip">🚫 不辣・唔飲凍野</span>
+  </div>
+
+  <!-- VIEW 1: 行程 -->
+  <section id="view-itinerary" class="view active">
+    <div class="pill-bar" id="dayPills"></div>
+    <div id="dayContent"></div>
+  </section>
+
+  <!-- VIEW 2: 餐廳 / 後備 / 熱甜品 -->
+  <section id="view-food" class="view">
+    <div class="search-wrap">
+      <input type="search" id="foodSearch" class="search-input" placeholder="搜尋餐廳、菜式、地區（如：壽司、豆花、8人）…">
+    </div>
+    <div class="pill-bar" id="foodDayPills"></div>
+    <div class="pill-bar" id="foodCatPills" style="padding-top:2px;"></div>
+    <div id="foodList"></div>
+  </section>
+
+  <!-- VIEW 3: 泊車 & 休息站 -->
+  <section id="view-drive" class="view">
+    <div class="search-wrap">
+      <input type="search" id="parkSearch" class="search-input" placeholder="搜尋停車場、休息站、加油站（如：大江、大溪、免費）…">
+    </div>
+    <div class="pill-bar" id="parkFilterPills"></div>
+    <div id="restStopsSection"></div>
+    <div id="parkingList"></div>
+  </section>
+
+  <!-- VIEW 4: 玩樂備案 -->
+  <section id="view-fun" class="view">
+    <div id="funContent"></div>
+  </section>
+
+  <!-- VIEW 5: 提醒 & Checklist -->
+  <section id="view-remind" class="view">
+    <div id="remindContent"></div>
+  </section>
+
+  <p class="footer-note">
+    表內費用均以新台幣（NT$）標示｜出發前建議再查核中央氣象署即時天氣與各店當日公告。<br>
+    Checklist 狀態自動儲存於此裝置瀏覽器。
+  </p>
+
+  <nav class="bottom-nav" aria-label="主導覽">
+    <button class="nav-btn active" data-tab="itinerary"><span class="ico">🗓️</span>行程</button>
+    <button class="nav-btn" data-tab="food"><span class="ico">🍜</span>餐廳</button>
+    <button class="nav-btn" data-tab="drive"><span class="ico">🅿️</span>泊車休息</button>
+    <button class="nav-btn" data-tab="fun"><span class="ico">🎮</span>玩樂備案</button>
+    <button class="nav-btn" data-tab="remind"><span class="ico">✅</span>提醒清單</button>
+  </nav>
+</div>
+
+<!-- Bottom Sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheetPanel">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h3 class="sheet-title" id="sheetTitle">詳情</h3>
+      <button class="sheet-close" id="sheetClose" aria-label="關閉">×</button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已複製！</div>
+
+<script>
+// ===================== VERIFIED TRIP DATA (v7) =====================
+const MAPS_DIR = (dest) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+const MAPS_SEARCH = (q) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+
+const DAYS = [
+  {
+    id: 1, label: "Day 1", sub: "12/28 週一", people: "午餐4人・晚餐8人",
+    area: "桃園青埔 → 大園卡丁車 → 三峽山區",
+    weather: "🌦 15–20°C\n多雲微雨",
+    hotelName: "大板根森林溫泉酒店（第 1/2 晚）",
+    hotelMeta: "含早餐・不含晚餐・B2／戶外第二平面免費停車",
+    hotelAddr: "237 新北市三峽區插角里插角79號",
+    hotelTel: "02-2674-9228",
+    alerts: [
+      "⚠️ 請立即確認 VROOM 由原訂 17:00 改為 16:00，並問明連玩 3×8 分鐘間隔！改 16:00 可早 1 小時抵大板根，唔使趕 20:30 截單。",
+      "🛒 插角山區無大型 7-11／全家，必須喺【介壽路三段】買齊兩晚零食同水！"
+    ],
+    tips: [
+      "5 人車留意 4 人行李空間，貴重物品唔好留喺車廂內。",
+      "憑 Xpark 成人票 1 張可折抵置地廣場／華泰停車 2 小時（一車限一張）。",
+      "若班機延誤超過 1 小時，縮短 Xpark／Xcafe 停留時間，優先保住 15:40 報到。"
+    ],
+    stops: [
+      {
+        time: "10:10", title: "抵達桃園國際機場", icon: "✈️",
+        addr: "桃園國際機場", query: "桃園國際機場",
+        hours: "入境・取行李・取 5 人租賃車（預 75–95 分鐘）",
+        note: "離開機場約 11:25–11:50，順路準備往青埔置地廣場。",
+        driveNext: "約 15–20 分鐘"
+      },
+      {
+        time: "12:00–13:15", title: "午餐：這一小鍋（置地廣場桃園）", icon: "🍲", badge: ["首選", "ok"],
+        tags: ["4人", "全不辣", "全室內"],
+        addr: "桃園市中壢區春德路107號（置地廣場桃園）", query: "置地廣場 桃園 這一小鍋",
+        hours: "約 11:00–22:00",
+        tel: "", contactNote: "建議依現場排隊或官網預約；後備點點心 03-287-5862",
+        note: "選原味／昆布／壽喜燒湯底完全不辣，落機暖胃最舒服！",
+        driveNext: "同棟步行即達"
+      },
+      {
+        time: "13:15–15:15", title: "Xpark 水族館 ＋ Xcafe 熱飲", icon: "🐧", badge: ["已安排", "primary"],
+        tags: ["4人", "室內", "含停車折抵"],
+        addr: "桃園市中壢區春德路105號", query: "Xpark 桃園",
+        hours: "週日至五 10:00–18:00（最後入館 17:00）",
+        tel: "", contactNote: "成人門票 QR Code 可於繳費機折抵置地／華泰停車 2 小時",
+        note: "水母牆、大水槽、企鵝天空隧道。Xcafe 只點熱飲＋蘋果派／銅鑼燒（唔叫凍飲）。",
+        driveNext: "約 10–15 分鐘（15:25 出發）"
+      },
+      {
+        time: "16:00–17:20", title: "VROOM E-GOKART 純電卡丁車", icon: "🏎️", badge: ["建議改 16:00", "warn"],
+        tags: ["共8人", "3場×8分鐘", "7歲130cm可獨駕"],
+        addr: "桃園市大園區五青路223巷57-36號", query: "VROOM E-GOKART 桃園市大園區五青路223巷57-36號",
+        hours: "約 09:00/10:00–20:00（15:40 前報到）",
+        tel: "", contactNote: "官方 LINE／FB 確認由 17:00 改 16:00 並安排 3 場間隔；體重須低於 100kg",
+        note: "官方規定滿 4 歲＋身高 ≥ 110cm 可獨立駕駛！7 歲 130cm 完全無問題。記得帶證件備查。",
+        driveNext: "約 40–45 分鐘（國道三號下三峽交流道 → 介壽路）"
+      },
+      {
+        time: "18:05–18:15", title: "全家 三峽新介壽店（買零食）", icon: "🏪", badge: ["上山最後補給", "warn"],
+        tags: ["24小時", "買兩晚零食＆水"],
+        addr: "新北市三峽區介壽路三段176號", query: "全家 三峽新介壽店 新北市三峽區介壽路三段176號",
+        hours: "24 小時營業",
+        tel: "", contactNote: "無須預約；過此路口轉台 7 乙線上山後再無大型連鎖便利店",
+        note: "備用：7-ELEVEN 福峽門市（介壽路一段 286 號）。",
+        driveNext: "約 20–25 分鐘（台 7 乙線往插角）"
+      },
+      {
+        time: "18:35–19:00+", title: "大板根森林溫泉酒店 ＋ 麗宴中餐廳晚餐", icon: "♨️", badge: ["首選晚餐", "ok"],
+        tags: ["共8人", "圓桌", "全不辣"],
+        addr: "新北市三峽區插角里插角79號 B1（麗宴中餐廳）", query: "大板根森林溫泉酒店",
+        hours: "麗宴 17:30–21:00（20:30 截單）",
+        tel: "02-2674-9228", contactNote: "8 人圓桌建議預先訂位 19:00，告知走辣清淡",
+        note: "必點放山土雞、板根豆腐、炒山蘇野菜。食完直接上房放行李＆泡碳酸氫鈉美人湯！"
+      }
+    ]
+  },
+  {
+    id: 2, label: "Day 2", sub: "12/29 週二", people: "全日共 8 人",
+    area: "新北市美術館 → 鶯歌拉坯 → 三峽老街",
+    weather: "⛅ 16–24°C\n多雲時晴",
+    hotelName: "大板根森林溫泉酒店（第 2/2 晚）",
+    hotelMeta: "含早餐・不含晚餐・兩晚住同一間慢慢嘆溫泉",
+    hotelAddr: "237 新北市三峽區插角里插角79號",
+    hotelTel: "02-2674-9228",
+    alerts: [
+      "❌ 今日週二公休切勿前往：厚道飲食店（鶯歌）、彰鶯肉圓、新旺集瓷、鄭記豬血糕！",
+      "❌ 富貴陶園餐廳已歇業（轉為純藝廊且週一二休）。",
+      "📦 陶藝燒製需 3–4 週，出發前請寫低【香港中文／英文收件地址＋電話】！"
+    ],
+    tips: [
+      "Day 2 所有 8 人正餐（燧人炊事／喝茶天／東街／初芯初蒔／甘樂）均須提前【打電話訂位】。",
+      "東麓瀑布已取消（無步道落谷底＋山路窄），晚間留時間返酒店泡湯更舒服。"
+    ],
+    stops: [
+      {
+        time: "10:00–11:30", title: "新北市美術館", icon: "🏛️", badge: ["週二開", "ok"],
+        tags: ["共8人", "室內＋戶外裝置"],
+        addr: "新北市鶯歌區館前路300號（三鶯轉運站旁）", query: "新北市美術館",
+        hours: "週二至五 10:00–17:30（週一休）",
+        tel: "", contactNote: "建議停地下停車場（平日 NT$40/時）或國姓段（平日 NT$20/時）",
+        note: "09:30 由大板根出發（車程約 25–30 分鐘），可悠閒睇室內特展同戶外裝置藝術。",
+        driveNext: "約 5 分鐘"
+      },
+      {
+        time: "11:35–13:00", title: "午餐：燧人炊事 Catching Fire", icon: "🍕", badge: ["首選", "ok"],
+        tags: ["8人長桌", "全不辣", "週二開"],
+        addr: "新北市鶯歌區重慶街62-1號2樓", query: "燧人炊事 新北市鶯歌區重慶街62-1號",
+        hours: "週一至日 11:00–20:00",
+        tel: "02-2679-6719", contactNote: "線上限 1–6 人，8 人務必直接打電話預約！",
+        note: "工業風寬敞長桌，手工窯烤披薩、意粉、排餐全部不辣易分食。",
+        driveNext: "鶯歌老街內步行 2 分鐘"
+      },
+      {
+        time: "13:00–14:45", title: "古早窯藝術工作室（6人手拉坯）", icon: "🏺", badge: ["首選 DIY", "info"],
+        tags: ["4小童＋2大人", "可寄香港", "全年無休"],
+        addr: "新北市鶯歌區重慶街65-1號", query: "古早窯藝術工作室 鶯歌",
+        hours: "平日 10:00–18:00（17:00 最後上機台）",
+        tel: "02-8677-8084", contactNote: "6 人隨到隨做亦可先電留機台；結帳留香港地址＋影收據",
+        note: "純拉坯約 NT$200–230；拉坯＋窯燒約 NT$350–380（3–4 週順豐寄香港，運費另報）。完場可順食【新三美】或【芙豆花】熱甜品！",
+        driveNext: "約 15 分鐘"
+      },
+      {
+        time: "15:00–16:45", title: "三峽老街（＋熱甜品／牛角）", icon: "🥐", badge: ["老街", "primary"],
+        tags: ["共8人", "熱豆花", "手信"],
+        addr: "新北市三峽區民權街（三峽老街）", query: "三峽老街",
+        hours: "老街全日開放（店家多營業至 18:00）",
+        tel: "", contactNote: "推薦停車：三峽國小地下停車場（步行 5 分鐘）",
+        note: "必買【金三峽牛角】（菠蘿/黑鑽朱古力）、【清水冬瓜王】（溫）、【山泉水手工熱豆花】／【禾乃川豆製所】。",
+        driveNext: "約 5–10 分鐘"
+      },
+      {
+        time: "17:00–19:00", title: "晚餐：東街日式料理（三峽店）", icon: "🍱", badge: ["首選・多熟食", "ok"],
+        tags: ["8人大桌/包廂", "熟食超豐富", "不辣"],
+        addr: "新北市三峽區國光街83號", query: "東街日本料理 三峽店",
+        hours: "11:00–14:00、17:00–21:00（週二開）",
+        tel: "02-8674-1234", contactNote: "8 人強烈建議提前致電預約大桌或包廂；對面有收費停車場",
+        note: "熟食必點：鮭魚炒飯、海鮮/若雞炒烏龍麵、唐揚雞、炸蝦天婦羅、黃金軟殼蟹、鹽烤鯖魚、茶碗蒸、炸蝦捲壽司！",
+        driveNext: "約 20–25 分鐘返大板根"
+      }
+    ]
+  },
+  {
+    id: 3, label: "Day 3", sub: "12/30 週三", people: "4 人",
+    area: "法鼓山天南寺 → 大溪老街 → 龍潭手信 → 南方莊園",
+    weather: "☁ 16–25°C\n多雲穩定",
+    hotelName: "南方莊園渡假飯店（1 晚）",
+    hotelMeta: "含早餐・不含晚餐・聯誼會 SPA 週三 07:00–22:30・明日 11:00 前退房",
+    hotelAddr: "320 桃園市中壢區樹籽路8號",
+    hotelTel: "03-420-2122",
+    alerts: [
+      "🏊 南方莊園水療規定極嚴：大人小朋友必須戴【泳帽＋緊身泳衣／泳褲】，無泳帽唔畀落水！",
+      "❌ 今日週三公休切勿前往：游記百年油飯、雄獅文具想像力製造所！"
+    ],
+    tips: [
+      "法鼓山天南寺已改今日朝早，順路清幽，完全唔使趕 16:30 截入。",
+      "大溪老街停車首推「大溪橋頭停車場」（計次 NT$50，400 格，行大溪橋＋景觀電梯直上老街）。"
+    ],
+    stops: [
+      {
+        time: "10:25–11:15", title: "法鼓山天南寺", icon: "🏯", badge: ["改至 Day 3", "ok"],
+        tags: ["4人", "清幽", "免趕截入"],
+        addr: "新北市三峽區介壽路二段138巷168號", query: "法鼓山天南寺 三峽",
+        hours: "每日 09:00–17:00（16:30 停止入寺）",
+        tel: "02-8676-2556", contactNote: "入寺請輕聲細語、著莊重舒適衣物",
+        note: "10:00 大板根退房順路落介壽路二段（車程約 20–30 分鐘），朝早空氣超舒服！",
+        driveNext: "約 30–35 分鐘"
+      },
+      {
+        time: "11:45–13:15", title: "午餐：稻吃甘鷓（大溪/平鎮/龍潭交界）", icon: "🍚", badge: ["首選", "ok"],
+        tags: ["4人", "大草皮", "全不辣"],
+        addr: "桃園市平鎮區中興路九龍段（近手信霧隱城）", query: "稻吃甘鷓 平鎮",
+        hours: "週三至日 11:00–14:30、17:00–20:30（週一二休）",
+        tel: "", contactNote: "請於 FB 粉專或線上確認訂位",
+        note: "北歐木質文青風＋戶外大草皮！招牌東坡肉、梅干扣肉、圓籠蒸蝦、芋泥鴨磚全部不辣。",
+        driveNext: "約 10–15 分鐘"
+      },
+      {
+        time: "13:20–14:15", title: "大溪老街 ＋ 熱豆花", icon: "🏮", badge: ["老街", "primary"],
+        tags: ["4人", "熱甜品", "手信"],
+        addr: "桃園市大溪區和平路（大溪老街）", query: "大溪老街",
+        hours: "老街全日開放（黃日香 07:30–19:00、達文西瓜 09:00–18:00）",
+        tel: "", contactNote: "停車首推大溪橋頭停車場（瑞安街一段 3 巷）",
+        note: "【老阿伯現滷豆干】（唔加辣）、【賴媽媽／賴祖傳熱豆花】（熱糖水或少薑）、【黃日香】買手信、【達文西瓜】行文創。",
+        driveNext: "約 20–25 分鐘"
+      },
+      {
+        time: "14:40–17:00", title: "手信霧隱城", icon: "🥷", badge: ["免費停車", "ok"],
+        tags: ["4人", "全室內", "DIY"],
+        addr: "桃園市龍潭區民豐一街99號", query: "手信霧隱城",
+        hours: "週一至五 09:00–17:00（假日至 18:00）",
+        tel: "03-470-0598", contactNote: "門票 NT$200（優待 NT$150）可全額折抵伴手禮/餐飲；和菓子 DIY 建議先電訂",
+        note: "江戶忍者城堡造景超好影！完場如有時間可順去【龍潭廟口傳統豆花】（週三開，熱紅豆湯/燒仙草/湯圓）。",
+        driveNext: "約 25–30 分鐘"
+      },
+      {
+        time: "17:30 → 18:30", title: "南方莊園 Check-in → 巧莊客家小館晚餐", icon: "🍗", badge: ["已確定晚餐", "ok"],
+        tags: ["4人", "在地人氣", "不辣"],
+        addr: "桃園市中壢區民族路五段140號", query: "巧莊客家小館 桃園市中壢區民族路五段140號",
+        hours: "11:00–14:00、16:30–21:00（週三開）",
+        tel: "03-420-6490", contactNote: "建議先打電話留位",
+        note: "白切土雞皮 Q 肉嫩、炒米苔目、清淡客家熱炒。20:30 返南方莊園盡情享受 SPA 水療至 22:30！"
+      }
+    ]
+  },
+  {
+    id: 4, label: "Day 4", sub: "12/31 跨年", people: "4 人（避開人潮）",
+    area: "南方莊園 → 台茂 → 大江 → 鬪次元 AR → 光南",
+    weather: "🌧 15–22°C\n轉涼短暫雨",
+    hotelName: "承攜行旅 - 中壢中正館（第 1/2 晚）",
+    hotelMeta: "⚠️ 無免費停車（共構立體收費場）・部分房床頭無插座・距光南行 3–5 分鐘",
+    hotelAddr: "320 桃園市中壢區中正路51號",
+    hotelTel: "",
+    alerts: [
+      "❌ 螞蟻帝國 12/7–12/31 平日及 1/1 休館！桃園市立圖書館新總館 12/31 為最後週四清館休館！",
+      "❌ 2027 跨年晚會今年喺機捷 A16 橫山站（五結路 15:00 起封路），唔去逼人＋切勿揸車行近 A16／青埔！",
+      "🅿️ 承攜行旅無免費車位（入口近興建街 17 號對面），入住記得向櫃台問住客優惠停車價！"
+    ],
+    tips: [
+      "已取消想像力製造所，朝早喺南方莊園慢慢享受水療直至 11:00 退房！",
+      "草莓園電話無人聽 → 改用 FB Messenger／LINE 問 12/31 有無開；聯絡唔到就直接唔好冒險撲空。",
+      "北往南順路排：台茂 → 大江 → 鬪次元（NOVA）→ 承攜行旅 → 光南（22:00 關），零兜路！"
+    ],
+    stops: [
+      {
+        time: "上午–11:00", title: "南方莊園晨間溫泉 SPA ＆ 退房", icon: "♨️", badge: ["悠閒渡假", "ok"],
+        tags: ["記得帶泳帽", "11:00 退房"],
+        addr: "桃園市中壢區樹籽路8號", query: "南方莊園渡假飯店",
+        hours: "聯誼會週四 07:00–22:30",
+        tel: "03-420-2122", contactNote: "退房後當日往往仍可使用設施（請現場再與前台確認）",
+        note: "若成功經 FB/LINE 預約到溫室採草莓（323／愛鴨／蘆竹高架），退房後先去採 1 小時。",
+        driveNext: "約 25–30 分鐘往蘆竹／南崁"
+      },
+      {
+        time: "11:30–14:30", title: "台茂購物中心（誠品＋卡通尼＋午餐）", icon: "🛍️", badge: ["全室內", "primary"],
+        tags: ["6F誠品文創", "7F卡通尼打機", "影城"],
+        addr: "桃園市蘆竹區南崁路一段112號", query: "台茂購物中心",
+        hours: "週四 11:00–22:00",
+        tel: "03-222-3272", contactNote: "首選 NINI 尼尼義大利餐廳（6F，03-222-3272）；記得下載「台茂 MORE 利卡 APP」折停車",
+        note: "※ 如想玩蛋糕 DIY 可先去【金格 卡司·蒂菈樂園】（免費停車，15:30 截入園，03-255-1999），台茂順延至 13:15–15:45。",
+        driveNext: "北往南約 15–20 分鐘（順路零兜路）"
+      },
+      {
+        time: "16:05–18:30", title: "大江購物中心（GiGO 電玩＋跨年晚餐）", icon: "🕹️", badge: ["全年免費停車", "ok"],
+        tags: ["避開人潮", "4F GiGO", "Woosa 熱鬆餅"],
+        addr: "桃園市中壢區中園路二段501號", query: "大江購物中心 MetroWalk",
+        hours: "週四 11:00–22:00",
+        tel: "03-486-0999", contactNote: "首選勝政日式豬排／檀島茶餐廳／時時香（避開辣菜）；無須擔心停車費！",
+        note: "全室內唔擠迫，唔使去跨年夜市逼辣野！4F 有前 SEGA 大型電玩 GiGO，甜品必食 Woosa 現烤熱鬆餅。",
+        driveNext: "約 15 分鐘"
+      },
+      {
+        time: "18:45–19:45", title: "鬪次元科技運動（中壢 NOVA 3F）", icon: "🥽", badge: ["AR 體感打機", "info"],
+        tags: ["好鬪格子", "HADO AR", "20:00 打烊"],
+        addr: "桃園市中壢區中正路389號3樓（NOVA 中壢店）", query: "NOVA 中壢店 中正路389號",
+        hours: "每日 11:00–20:00",
+        tel: "0909-557-254", contactNote: "建議預先預約！LINE：@549jpylw；NT$290/30分、NT$480/60分（或包場）",
+        note: "LED 互動跳格子＋AR 虛擬光波躲避球！7 歲(130cm) 同 16 歲一齊玩超 high。（若唔去卡司蒂菈，亦可提早至 16:00 玩先去大江）",
+        driveNext: "約 5–8 分鐘到酒店泊車"
+      },
+      {
+        time: "20:15–21:45", title: "光南大批發（中壢中山店）", icon: "🛒", badge: ["步行 3–5 分", "ok"],
+        tags: ["免揸車", "文具動漫K-Pop", "22:00 關"],
+        addr: "桃園市中壢區中山路100號", query: "光南大批發 中壢中山店",
+        hours: "每日 10:00–22:00",
+        tel: "", contactNote: "距承攜行旅僅 200–300m，放好車行過去最輕鬆！",
+        note: "幾層樓超多野行：文具、貼紙、動漫/K-Pop 周邊、美妝雜貨、台灣零食。行完返酒店放鬆迎接 2027！"
+      }
+    ]
+  },
+  {
+    id: 5, label: "Day 5", sub: "1/1 元旦", people: "4 人",
+    area: "小叮噹雪場 → 置地廣場 → 華泰 Outlet ✕ 環球 A19",
+    weather: "🌬 13–18°C\n陰冷風大微雨",
+    hotelName: "承攜行旅 - 中壢中正館（第 2/2 晚）",
+    hotelMeta: "今晚打包戰利品＆收妥陶瓷寄香港單據｜明早 09:15 前必須出發",
+    hotelAddr: "320 桃園市中壢區中正路51號",
+    hotelTel: "",
+    alerts: [
+      "🧥 1/1 轉冷（13–18°C）＋小叮噹雪場 -3°C~-8°C＋華泰係戶外商場！務必著厚防風保暖褸、冷帽、厚襪、防水手套＋帶遮！",
+      "☔ 若元旦落大雨唔想行戶外 Outlet，直接轉去全室內免費停車嘅【大江購物中心】！"
+    ],
+    tips: [
+      "小叮噹一般門票已【免費包親子戲雪區＋雪毯】！真滑雪 Ski/Snowboard 先需另購雪道票/報班。",
+      "華泰 A18 ✕ 環球 A19 只隔 1.6–1.8 km（揸車 4–7 分鐘／機捷 1 站），分流 2.5 小時超爽！",
+      "桃園市兒童美術館元旦照常開館（09:30–17:00，16:30 截入），有興趣可順遊。"
+    ],
+    stops: [
+      {
+        time: "10:40–13:15", title: "新竹新豐 小叮噹科學主題樂園", icon: "⛄", badge: ["元旦照開", "ok"],
+        tags: ["室內滑雪場", "免費包雪毯", "停車 NT$150"],
+        addr: "新竹縣新豐鄉康和路199號", query: "小叮噹科學主題樂園",
+        hours: "元旦假日 09:00–17:00（16:30 停止售票）",
+        tel: "03-559-2132", contactNote: "現場可租雪衣褲／手套（需押金）；09:30–10:00 中壢出發經台 66 接台 61",
+        note: "中段建議去【新豐休息站】（台 61 線 58K）去冷氣溫水洗手間！重點玩雪場、傾斜屋、光學屋。",
+        driveNext: "約 35–45 分鐘（回程可再停新豐休息站）"
+      },
+      {
+        time: "14:00–15:00", title: "置地廣場桃園 室內午餐暖身", icon: "🍲", badge: ["全室內", "primary"],
+        tags: ["4人", "全不辣"],
+        addr: "桃園市中壢區春德路107號", query: "置地廣場 桃園",
+        hours: "11:00–22:00",
+        tel: "03-287-5862", contactNote: "首選這一小鍋（原味/昆布/壽喜燒）；後備點點心 03-287-5862／Texas Roadhouse",
+        note: "剛從雪場出嚟食個熱鍋最暖胃！元旦建議提早喺 Inline 預約。",
+        driveNext: "華泰空橋直通；A19 車程 4–7 分鐘"
+      },
+      {
+        time: "15:00–17:30", title: "⭐ 2.5 小時分流：華泰 Outlet ✕ 環球 A19", icon: "🛍️", badge: ["完美分流", "info"],
+        tags: ["大人 Shop", "湯姆熊＋VR球池", "可互換"],
+        addr: "桃園市中壢區高鐵南路二段352號（環球 A19）", query: "Global Mall 環球購物中心 桃園A19",
+        hours: "華泰／A19 元旦 11:00–22:00",
+        tel: "03-287-6999", contactNote: "A19 B2/B3 停車 NT$40/時（消費滿 NT$500 折 1 小時，上限 4 小時）",
+        note: "大人喺華泰 A18 盡情 Shopping；小朋友＋一位大人喺 A19 5F 玩【湯姆熊】＋【追風奇幻島（含 VR 魔法互動球池）】！",
+        driveNext: "同館落 3F 食晚餐"
+      },
+      {
+        time: "17:45–19:15", title: "晚餐：茶自點（環球 A19 3F）", icon: "🍽️", badge: ["全室內首選", "ok"],
+        tags: ["4人", "平實舒服", "全不辣"],
+        addr: "桃園市中壢區高鐵南路二段352號3樓", query: "Global Mall 環球購物中心 桃園A19",
+        hours: "11:00–22:00",
+        tel: "03-287-6999", contactNote: "後備 A19 3F：銀座杏子豬排／一条通新幹線壽司／金春喜韓廚（點原味湯飯）",
+        note: "招牌蘋果蛤蜊雞（清甜）、橙汁豬里肌套餐。19:45 返中壢（若想補逛光南 22:00 前仍趕得切）。"
+      }
+    ]
+  },
+  {
+    id: 6, label: "Day 6", sub: "1/2 週六", people: "4 人・13:10 機",
+    area: "中壢早餐 → 加滿油 → 桃園機場還車",
+    weather: "🧳 半天回程\n預留週六車潮",
+    hotelName: "溫暖的家（13:10 起飛）",
+    hotelMeta: "週六元旦假期翌日・務必 09:15 前由酒店出發！",
+    hotelAddr: "桃園國際機場",
+    hotelTel: "",
+    alerts: [
+      "⛽ 多數租車公司要求「滿油還車」並保留發票！請預留 10–15 分鐘入油。",
+      "⏰ 光南大批發 10:00 先開，Day 6 朝早唔夠時間逛（必須放 Day 4／5 晚！）。"
+    ],
+    tips: [
+      "還車前檢查全車有無遺留證件、充電線、外套、戰利品與過路／停車收據。",
+      "陶瓷作品若未跟身帶走，確認已妥善保管【古早窯／陶趣天堂】香港寄送單據。"
+    ],
+    stops: [
+      {
+        time: "08:00–09:00", title: "早餐：民族路永和豆漿大王（＆退房）", icon: "🥟", badge: ["首選不辣", "ok"],
+        tags: ["4人", "暖胃", "啱 7 歲"],
+        addr: "桃園市中壢區民族路70號", query: "民族路永和豆漿大王 中壢",
+        hours: "約 19:30–翌 11:00（建議確認週六晨間）",
+        tel: "", contactNote: "後備：酒店周邊早餐店／咖啡廳 或 桃園機場航廈美食區",
+        note: "現炸油條、小籠湯包、蛋餅、熱豆漿（唔叫凍飲）。（永川/新明牛肉麵偏重口辣味，唔適合朝早 8 點小朋友食）",
+        driveNext: "09:15 前準時出發往機場！"
+      },
+      {
+        time: "09:35–09:50", title: "加滿油：中油桃園機場第三站", icon: "⛽", badge: ["還車前加油", "warn"],
+        tags: ["07:00–22:00", "自助加油", "保留發票"],
+        addr: "桃園市大園區埔心里航勤南路2號", query: "中油桃園機場第三站",
+        hours: "07:00–22:00",
+        tel: "03-3834374", contactNote: "最接近機場還車點！備用：大園民生站（大園區民生南路163號）",
+        note: "確認租車公司指定油種（多為 95 無鉛），加滿保留收據交驗。",
+        driveNext: "約 5–10 分鐘至還車據點"
+      },
+      {
+        time: "09:50–10:40", title: "還車・接駁・機場報到退稅", icon: "🛫", badge: ["13:10 起飛", "primary"],
+        tags: ["預留充裕時間"],
+        addr: "桃園國際機場（各航廈出境櫃檯）", query: "桃園國際機場",
+        hours: "10:40 前抵航廈最穩妥",
+        tel: "", contactNote: "先導航去租車公司指定嘅還車點（參考租車確認信）",
+        note: "辦理驗車、接駁至航廈、寄艙託運、退稅，祝旅途愉快平安返屋企！"
+      }
+    ]
+  }
+];
+
+const FOOD_DATA = [
+  // Day 1
+  { day: 1, meal: "午餐", cat: "首選", people: "4人", name: "這一小鍋（置地廣場桃園）", addr: "桃園市中壢區春德路107號（置地廣場）", query: "這一小鍋 置地廣場桃園", tel: "", contactNote: "現場候位或官網訂位", hrs: "約 11:00–22:00", note: "原味／昆布／壽喜燒湯底完全不辣、全室內暖胃。" },
+  { day: 1, meal: "午餐", cat: "後備", people: "4人", name: "點點心（桃園新光影城 1F）", addr: "桃園市中壢區春德路107號1樓", query: "點點心 桃園新光影城", tel: "03-287-5862", contactNote: "多 4 人方桌；8 人易拆桌", hrs: "11:00–22:00", note: "豬仔流沙包、蝦餃、腸粉等港點，完全不辣。" },
+  { day: 1, meal: "午餐", cat: "後備", people: "4人", name: "Texas Roadhouse 德州鮮切牛排（2F）", addr: "桃園市中壢區春德路107號2樓", query: "Texas Roadhouse 桃園新光店", tel: "", contactNote: "可透過 Inline 線上訂位", hrs: "11:00–22:00", note: "牛排、漢堡、烤雞、兒童餐＋免費手工熱麵包花生，不辣。" },
+  { day: 1, meal: "下午茶", cat: "熱甜品", people: "4人", name: "Xcafe by PRONTO（Xpark 館內）", addr: "桃園市中壢區春德路105號", query: "Xpark 桃園", tel: "", contactNote: "購票入館內消費", hrs: "10:00–18:00", note: "企鵝隧道景觀！點熱拿鐵＋蘋果派、銅鑼燒（唔叫凍飲）。" },
+  { day: 1, meal: "補給", cat: "便利店", people: "4人", name: "全家 三峽新介壽店", addr: "新北市三峽區介壽路三段176號", query: "全家 三峽新介壽店", tel: "", contactNote: "上大板根前最後大型連鎖超商", hrs: "24 小時", note: "必停！買齊兩晚大板根嘅零食、飲用水同宵夜。" },
+  { day: 1, meal: "補給", cat: "便利店", people: "4人", name: "7-ELEVEN 福峽門市", addr: "新北市三峽區介壽路一段286號", query: "7-ELEVEN 福峽門市", tel: "", contactNote: "三峽市區段備用超商", hrs: "24 小時", note: "如錯過介壽路三段前可作備用。" },
+  { day: 1, meal: "晚餐", cat: "首選", people: "8人", name: "麗宴中餐廳（大板根 B1）", addr: "新北市三峽區插角里插角79號 B1", query: "大板根森林溫泉酒店", tel: "02-2674-9228", contactNote: "8 人圓桌必提前致電預約 19:00", hrs: "17:30–21:00（20:30 截單）", note: "放山土雞、板根豆腐、炒山蘇野菜，可講走辣清淡。" },
+  { day: 1, meal: "晚餐", cat: "後備", people: "8人", name: "太子西餐廳（大板根園區內）", addr: "新北市三峽區插角里插角79號", query: "大板根森林溫泉酒店", tel: "02-2674-9228", contactNote: "建議預先電洽確認當晚供套餐或 Buffet", hrs: "17:00–21:00（20:30 截單）", note: "挑高 9 米環境寬敞舒服，小朋友友善。" },
+  { day: 1, meal: "晚餐", cat: "後備", people: "8人", name: "樂源仙境土雞城（大板根對面）", addr: "新北市三峽區插角里（大板根正對面）", query: "樂源仙境土雞城 三峽", tel: "02-2672-0396", contactNote: "早到先趕得切（20:00 關）", hrs: "11:00–20:00", note: "白斬雞、控肉、油燜桂竹筍、菜脯雞湯（勿叫剝皮辣椒雞）。" },
+  // Day 2
+  { day: 2, meal: "午餐", cat: "首選", people: "8人", name: "燧人炊事 Catching Fire", addr: "新北市鶯歌區重慶街62-1號2樓", query: "燧人炊事", tel: "02-2679-6719", contactNote: "線上限 1–6 人，8 人必電訂！", hrs: "11:00–20:00（週二開）", note: "寬敞工業風長桌，窯烤披薩、意粉、排餐全部不辣易分食。" },
+  { day: 2, meal: "午餐", cat: "後備", people: "8人", name: "Teaday 喝茶天 - 茶家食堂", addr: "新北市鶯歌區重慶街62-1號 B1", query: "喝茶天 鶯歌", tel: "02-2678-2782", contactNote: "8 人必電訂；留意週二午間供餐截 14:30！", hrs: "週二大掃除：午餐截 14:30、晚餐 17:30–18:45", note: "古風質感茶料理套餐與港點，全不辣好舒服。" },
+  { day: 2, meal: "午餐", cat: "後備", people: "8人", name: "阿婆壽司", addr: "新北市鶯歌區中正一路63號", query: "阿婆壽司 鶯歌", tel: "02-2670-9345", contactNote: "現場排隊購買", hrs: "24 小時", note: "盒裝壽司、茶碗蒸、味噌湯（全不辣），平價救急備選。" },
+  { day: 2, meal: "陶藝", cat: "陶藝", people: "6人", name: "古早窯藝術工作室", addr: "新北市鶯歌區重慶街65-1號", query: "古早窯藝術工作室 鶯歌", tel: "02-8677-8084", contactNote: "全年無休；6 人建議先電留機台，問清順豐寄香港運費", hrs: "平日 10:00–18:00（17:00 截上機）", note: "純拉坯約 NT$200–230；拉坯＋窯燒約 NT$350–380（約 3–4 週寄香港）。" },
+  { day: 2, meal: "陶藝", cat: "陶藝", people: "6人", name: "陶趣天堂玩陶教室（後備）", addr: "新北市鶯歌區重慶街95號", query: "陶趣天堂 鶯歌", tel: "02-2679-2014", contactNote: "平日偶有調整，建議出發前電話確認週二開門", hrs: "約 10:00–18:00", note: "手拉坯＋刻畫＋窯燒約 NT$300–350；另有馬賽克拼貼。" },
+  { day: 2, meal: "甜品", cat: "熱甜品", people: "8人", name: "新三美傳統甜品（鶯歌）", addr: "新北市鶯歌區南雅路40號", query: "新三美傳統甜品 鶯歌", tel: "", contactNote: "現場內用／外帶", hrs: "14:00–22:30（週四休，週二開）", note: "暖心熱豆花、熱甜湯配芋圓、小湯圓、軟花生、粉粿。" },
+  { day: 2, meal: "甜品", cat: "熱甜品", people: "8人", name: "芙豆花（鶯歌）", addr: "新北市鶯歌區國慶街115巷16號", query: "芙豆花 鶯歌", tel: "", contactNote: "現場內用／外帶", hrs: "13:00–21:00（週一休，週二開）", note: "手工綿密豆花，冬季有暖胃熱甜品及鍋燒麵。" },
+  { day: 2, meal: "甜品", cat: "熱甜品", people: "8人", name: "山泉水手工豆花（三峽）", addr: "新北市三峽區民生街149號", query: "山泉水手工豆花 三峽", tel: "", contactNote: "售完為止", hrs: "每日早上至傍晚", note: "超滑溫熱糖水豆花，銅板價高 CP（唔叫冰）。" },
+  { day: 2, meal: "甜品", cat: "熱甜品", people: "8人", name: "禾乃川國產豆製所（三峽）", addr: "新北市三峽區中山路138號", query: "禾乃川國產豆製所 三峽", tel: "", contactNote: "老醫院改建文青店", hrs: "每日營業", note: "鹽滷熱豆花、濃豆漿（問溫熱款）；順買金三峽牛角！" },
+  { day: 2, meal: "晚餐", cat: "首選", people: "8人", name: "東街日式料理（三峽店）", addr: "新北市三峽區國光街83號", query: "東街日本料理 三峽店", tel: "02-8674-1234", contactNote: "8 人強烈建議提前致電訂位大桌／包廂", hrs: "11:00–14:00、17:00–21:00（週二開）", note: "熟食超多！鮭魚炒飯、炒烏龍、唐揚雞、炸蝦天婦羅、鹽烤鯖魚、茶碗蒸、炸蝦捲壽司。" },
+  { day: 2, meal: "晚餐", cat: "後備", people: "8人", name: "初芯初蒔 中式料理（北大特區）", addr: "新北市三峽區大學路196號", query: "初芯初蒔 三峽", tel: "02-8672-6001", contactNote: "距老街 5–10 分鐘，8 人圓桌請先電訂", hrs: "11:30–14:30、17:30–21:00（週一休）", note: "人文藝術氣息中式／上海圓桌合菜，清淡精緻。" },
+  { day: 2, meal: "晚餐", cat: "後備", people: "8人", name: "甘樂食堂（百年古厝）", addr: "新北市三峽區清水街317號", query: "甘樂食堂 三峽", tel: "02-2673-1857", contactNote: "線上限 <8 人，8 人必直接致電預約！", hrs: "11:00–20:30/21:00（週二開）", note: "三峽河畔百年老宅文創！不辣個人定食（鹽麴雞腿排、味增三文魚）。" },
+  // Day 3
+  { day: 3, meal: "午餐", cat: "首選", people: "4人", name: "稻吃甘鷓（大溪/平鎮/龍潭交界）", addr: "桃園市平鎮區中興路九龍段（近手信霧隱城）", query: "稻吃甘鷓", tel: "", contactNote: "請查官方粉專訂位", hrs: "11:00–14:30、17:00–20:30（週一二休）", note: "北歐木質風＋戶外大草皮！東坡肉、圓籠蒸蝦、芋泥鴨磚，全部不辣。" },
+  { day: 3, meal: "午餐", cat: "後備", people: "4人", name: "山水緣庭園景觀餐廳（龍潭）", addr: "桃園市龍潭區大北坑休閒農業區", query: "山水緣庭園景觀餐廳", tel: "", contactNote: "建議出發前查粉專確認訂位", hrs: "平日 09:30–14:00、16:30–20:00", note: "大庭園＋餵魚池；白斬雞、清蒸魚、福菜肉片湯、免費雞油拌飯。" },
+  { day: 3, meal: "午餐", cat: "後備", people: "4人", name: "乾麵居（大溪老街步行 5 分）", addr: "桃園市大溪區民權東路", query: "乾麵居 大溪", tel: "03-387-0638", contactNote: "現場候位，記得講【走辣】！", hrs: "11:00–20:00（週四休，週三開）", note: "Q 彈乾麵（走辣）、熱滷味、鮮嫩豬肝湯。" },
+  { day: 3, meal: "甜品", cat: "熱甜品", people: "4人", name: "賴祖傳 / 賴媽媽傳統豆花（大溪）", addr: "大溪區仁和路二段252號 / 和平路44號", query: "大溪賴祖傳豆花", tel: "", contactNote: "老街店週三正常開", hrs: "09/10:00–18:00", note: "點【熱糖水】或【少薑汁】熱豆花＋Q圓、芋圓、綿密花生。" },
+  { day: 3, meal: "甜品", cat: "熱甜品", people: "4人", name: "龍潭廟口傳統豆花", addr: "桃園市龍潭區東龍路231號", query: "龍潭廟口傳統豆花", tel: "", contactNote: "鄰近龍元宮，手信霧隱城後順路", hrs: "12:00–21:00（週二休，週三開）", note: "招牌熱豆花、紅豆湯、酒釀小湯圓、燒仙草！" },
+  { day: 3, meal: "甜品", cat: "熱甜品", people: "4人", name: "澎湃豆花（龍潭店）", addr: "桃園市龍潭區中豐路中山段81號", query: "澎湃豆花 龍潭店", tel: "", contactNote: "內用可續豆花/仙草", hrs: "週一至六 11:00–20:00", note: "白玉湯圓、芋圓、黑糖粉粿，可選熱款。" },
+  { day: 3, meal: "晚餐", cat: "首選", people: "4人", name: "巧莊客家小館（已確定！）", addr: "桃園市中壢區民族路五段140號", query: "巧莊客家小館", tel: "03-420-6490", contactNote: "已確定為 Day 3 晚餐，記得致電訂位！", hrs: "11:00–14:00、16:30–21:00（週三開）", note: "白切土雞、炒米苔目、清淡客家熱炒，平實又啱一家四口。" },
+  { day: 3, meal: "晚餐", cat: "後備", people: "4人", name: "南方餐廳 / 莊園餐廳（飯店內）", addr: "桃園市中壢區樹籽路8號（南方莊園 2F）", query: "南方莊園渡假飯店", tel: "03-420-2122", contactNote: "建議預先向飯店確認當晚供餐型態並訂位", hrs: "18:00–21:00（20:30 截單）", note: "唔使再揸車出街；江浙料理偏清甜不辣。" },
+  // Day 4
+  { day: 4, meal: "午餐", cat: "首選", people: "4人", name: "NINI 尼尼義大利餐廳（台茂 6F）", addr: "桃園市蘆竹區南崁路一段112號6樓", query: "NINI 尼尼義大利餐廳 台茂", tel: "03-222-3272", contactNote: "6F 誠品生活同層，方便逛完直接食", hrs: "11:00–22:00", note: "份量足啱一家四口分享，不辣舒適（義大利麵、燉飯、披薩）。" },
+  { day: 4, meal: "午餐", cat: "後備", people: "4人", name: "漢來上海湯包 / 點爭鮮 / 春水堂（台茂）", addr: "桃園市蘆竹區南崁路一段112號", query: "台茂購物中心", tel: "", contactNote: "館內有多間親子友善連鎖餐廳", hrs: "11:00–22:00", note: "湯包、壽司、功夫麵全部小朋友啱食（春水堂記得點熱飲）。" },
+  { day: 4, meal: "晚餐", cat: "首選", people: "4人", name: "勝政日式豬排 / 檀島香港茶餐廳（大江）", addr: "桃園市中壢區中園路二段501號（大江 4F/GBF）", query: "大江購物中心", tel: "03-486-0999", contactNote: "全年免費停車！全室內唔逼、避開跨年夜市", hrs: "週四 11:00–22:00", note: "小朋友最愛日式炸豬排／港式茶餐；食完順玩 4F GiGO 電玩。" },
+  { day: 4, meal: "晚餐", cat: "後備", people: "4人", name: "時時香（大江）/ 藏壽司（JC PARK）", addr: "大江購物中心 / 承攜行旅樓下", query: "JC PARK 食尚廣場 中壢", tel: "", contactNote: "藏壽司就喺承攜行旅樓下", hrs: "11:00–22:00", note: "時時香避開辣菜即可；藏壽司泊好車唔使再郁。" },
+  { day: 4, meal: "甜品", cat: "熱甜品", people: "4人", name: "Woosa 屋莎洋食鬆餅屋（大江）", addr: "桃園市中壢區中園路二段501號", query: "Woosa 大江", tel: "", contactNote: "建議早啲攞位，人氣高", hrs: "11:00–22:00", note: "現烤熱呼呼雲の鬆餅，全家甜品控必食！" },
+  { day: 4, meal: "甜品", cat: "熱甜品", people: "4人", name: "上輝仙草豆花店（中壢市區）", addr: "桃園市中壢區中央西路二段163號", query: "上輝仙草豆花店 中壢", tel: "", contactNote: "Day 4 或 Day 5 晚上順路都啱", hrs: "週一至六 10:30–22:00", note: "冬季熱燒仙草、熱紅豆湯、溫熱仙草茶（唔叫冰款）。" },
+  // Day 5
+  { day: 5, meal: "午餐", cat: "首選", people: "4人", name: "這一小鍋 / 點點心（置地廣場）", addr: "桃園市中壢區春德路107號", query: "置地廣場 桃園", tel: "03-287-5862", contactNote: "元旦建議先用 Inline 預約；後備 Texas Roadhouse", hrs: "11:00–22:00", note: "雪場玩完食原味/昆布/壽喜燒熱鍋最暖胃（完全不辣）。" },
+  { day: 5, meal: "晚餐", cat: "首選", people: "4人", name: "茶自點複合式餐飲（環球 A19 3F）", addr: "桃園市中壢區高鐵南路二段352號3樓", query: "茶自點 環球A19", tel: "03-287-6999", contactNote: "全室內避風寒！坐得舒服價位平實", hrs: "11:00–22:00", note: "蘋果蛤蜊雞套餐（湯頭清甜）、橙汁豬里肌套餐。" },
+  { day: 5, meal: "晚餐", cat: "後備", people: "4人", name: "銀座杏子豬排 / 一条通新幹線壽司（A19 3F）", addr: "桃園市中壢區高鐵南路二段352號3樓", query: "Global Mall 桃園A19", tel: "03-287-6999", contactNote: "另有金春喜韓廚（選原味湯飯不辣）", hrs: "11:00–22:00", note: "軌道車送壽司小朋友勁開心！全不辣。" },
+  { day: 5, meal: "晚餐", cat: "後備", people: "4人", name: "華漾 DIM SUM（華泰名品城）", addr: "桃園市中壢區春德路189號（華泰）", query: "華漾 DIM SUM 華泰名品城", tel: "03-273-8680", contactNote: "Inline 可訂 1–6 人；另有合點壽司（03-287-2159）、gonna EAT、Baby Donkey", hrs: "元旦 11:00–22:00", note: "現包港點不辣（避開紅油抄手）；戶外商場注意保暖！" },
+  // Day 6
+  { day: 6, meal: "早餐", cat: "首選", people: "4人", name: "民族路永和豆漿大王（中壢）", addr: "桃園市中壢區民族路70號", query: "民族路永和豆漿大王 中壢", tel: "", contactNote: "距中壢站步行約 10–15 分，揸車更快", hrs: "約 19:30–翌 11:00", note: "現炸油條、小籠湯包、蛋餅、熱豆漿，不辣最適合 7 歲。" },
+  { day: 6, meal: "早餐", cat: "後備", people: "4人", name: "飯店周邊早餐店 / 機場航廈美食", addr: "桃園市中壢區中正路51號周邊", query: "承攜行旅 中壢中正館", tel: "", contactNote: "記住 09:15 前必須出發往機場！", hrs: "早晨營業", note: "簡單暖胃食完即出發加油還車。" }
+];
+
+const REST_STOPS = [
+  {
+    leg: "Day 5 長車程｜中壢 ⇄ 台66 / 台61 ⇄ 小叮噹（最推薦！）",
+    name: "新豐休息站（台 61 線 58K）",
+    addr: "台61線西濱快速公路 58K 高架橋下（新竹縣新豐鄉）",
+    query: "台61線 新豐休息站",
+    tel: "",
+    hours: "24 小時（冷氣廁所＋24H 全家便利商店）",
+    note: "★ 沿途神級休息站！洗手台四季供應【溫熱水】，大型免費停車場＋充電樁＋勝十蘭拉麵／熱壓吐司／伴手禮。",
+    tag: "首選休息站"
+  },
+  {
+    leg: "Day 5 備用｜台 61 永安段（觀音 / 新屋）",
+    name: "永安漁港 / 永安海螺文化體驗園區",
+    addr: "桃園市新屋區新港路85號（台61永安交流道旁，近永安漁港）",
+    query: "永安海螺文化體驗園區",
+    tel: "",
+    hours: "戶外停車場＆公廁開放",
+    note: "大型公有停車場與洗手間，車程 1–2 分鐘平面道路有 7-11／全家（如唔急建議直踩新豐休息站）。",
+    tag: "洗手間/停車"
+  },
+  {
+    leg: "Day 4 / Day 6｜國道 1 號主線（南北向共站）",
+    name: "中壢服務區（國道 1 號 55K）",
+    addr: "國道一號 55K 中壢服務區（桃園市中壢區）",
+    query: "國道一號 中壢服務區",
+    tel: "",
+    hours: "超商萊爾富＆中油 24H｜商場美食街約 09:00–21:00",
+    note: "有星巴克、摩斯漢堡、三商巧福、洗手間及 24 小時中油加油站，國一長途最適合停低歇腳。",
+    tag: "國一服務區"
+  },
+  {
+    leg: "Day 1｜國道 2 號轉國道 3 號（主線無休息站，需下交流道！）",
+    name: "中油 大埔站（近三峽交流道）",
+    addr: "新北市三峽區中正路二段165號",
+    query: "中油 大埔站 三峽",
+    tel: "",
+    hours: "加油站＋超商＋廁所",
+    note: "國二接國三三峽/大溪段主線【無服務區】！急需廁所或入油即下三峽/三鶯交流道，2–3 分鐘即達。",
+    tag: "下交流道應急"
+  },
+  {
+    leg: "Day 3｜大溪交流道下（應急加油／廁所）",
+    name: "中油 大溪站",
+    addr: "桃園市大溪區瑞安路一段268號",
+    query: "中油 大溪站",
+    tel: "",
+    hours: "自助加油＋便利商店＋廁所",
+    note: "往返大溪老街／國道三號最順路補給點。",
+    tag: "下交流道應急"
+  },
+  {
+    leg: "備用｜國道 3 號更南段（新竹方向）",
+    name: "關西服務區（國道 3 號 76.2K）",
+    addr: "國道三號 76.2K 關西服務區（新竹縣關西鎮）",
+    query: "國道三號 關西服務區",
+    tel: "",
+    hours: "全年 24H 開放｜中油 24H｜關西便當 11:00–13:30、16:30–19:30",
+    note: "北台灣最大規模國三服務區，設施超齊全（如臨時改行國三往新竹方向可停此站）。",
+    tag: "國三服務區"
+  },
+  {
+    leg: "Day 6｜桃園機場還車前【必加油！】",
+    name: "中油桃園機場第三站（自助加油）",
+    addr: "桃園市大園區埔心里航勤南路2號",
+    query: "中油桃園機場第三站",
+    tel: "03-3834374",
+    hours: "07:00–22:00（非 24 小時）",
+    note: "最靠近機場還車處！保留發票。深夜／清晨備用：中油大園民生站（大園區民生南路163號，距機場 3.6km）。",
+    tag: "還車加油首選"
+  }
+];
+
+const PARKING_DATA = [
+  { day: "Day 1/5", place: "置地廣場 / Xpark / 華泰名品城", lot: "置地廣場停車場 或 華泰停車場", addr: "桃園市中壢區春德路105–107號", query: "置地廣場桃園 停車場", fee: "折抵", feeText: "平日約 NT$30/半時或時；憑 Xpark 成人飛 1 張折 2 小時", tip: "空橋相通，停一次車行晒 Xpark＋置地＋華泰！" },
+  { day: "Day 1", place: "VROOM E-GOKART", lot: "園區附設停車空間", addr: "桃園市大園區五青路223巷57-36號", query: "VROOM E-GOKART", fee: "其他", feeText: "依現場公告", tip: "距置地廣場約 10–15 分鐘車程。" },
+  { day: "Day 1–2", place: "大板根森林溫泉酒店", lot: "酒店 B2 地下／戶外第二平面", addr: "新北市三峽區插角里插角79號", query: "大板根森林溫泉酒店", fee: "免費", feeText: "住客免費停車（依專案）", tip: "備少量充電樁（不接受預留）。" },
+  { day: "Day 2", place: "新北市美術館", lot: "美術館地下停車場（後備：國姓段）", addr: "新北市鶯歌區館前路（近三鶯轉運站）", query: "新北市美術館 停車場", fee: "付費", feeText: "平日 NT$40/時（上限 NT$240）；國姓段平日 NT$20/時", tip: "地下場最貼近美術館；國姓段更抵。" },
+  { day: "Day 2", place: "鶯歌陶瓷老街", lot: "三號公園停車場／陶瓷老街公有", addr: "新北市鶯歌區育英街／三號公園旁", query: "鶯歌 三號公園停車場", fee: "付費", feeText: "平日約 NT$30/時", tip: "行 1–3 分鐘即入老街；後備：鶯歌行政停車場。" },
+  { day: "Day 2", place: "三峽老街", lot: "三峽國小地下／公有零售市場", addr: "新北市三峽區中山路16號一帶", query: "三峽國小地下停車場", fee: "付費", feeText: "依現場公告", tip: "行約 5 分鐘到老街；後備：長福平面停車場。" },
+  { day: "Day 2", place: "東街日式料理 三峽店", lot: "店家附設／對面收費停車場", addr: "新北市三峽區國光街83號", query: "東街日本料理 三峽店", fee: "付費", feeText: "依現場公告", tip: "空間寬敞，8 人聚餐好停。" },
+  { day: "Day 3", place: "法鼓山天南寺", lot: "道場訪客停車區", addr: "新北市三峽區介壽路二段138巷168號", query: "法鼓山天南寺", fee: "免費", feeText: "依現場指引", tip: "平日朝早位充足，入寺請輕聲。" },
+  { day: "Day 3", place: "大溪老街", lot: "大溪橋頭停車場（首推！）", addr: "桃園市大溪區瑞安街一段3巷", query: "大溪橋頭停車場", fee: "付費", feeText: "計次約 NT$50/次（不限時，約 400 格）", tip: "行大溪橋＋景觀電梯直上老街最方便！早到可選大溪國小地下。" },
+  { day: "Day 3", place: "手信霧隱城", lot: "園區附設平面停車場", addr: "桃園市龍潭區民豐一街99號", query: "手信霧隱城", fee: "免費", feeText: "免費停車", tip: "車位充足，全館親子友善。" },
+  { day: "Day 3", place: "南方莊園渡假飯店", lot: "飯店前方大型戶外平面場", addr: "桃園市中壢區樹籽路8號", query: "南方莊園渡假飯店", fee: "免費", feeText: "住客免費停車", tip: "可先開至大廳門口落行李再泊車。" },
+  { day: "Day 3", place: "巧莊客家小館", lot: "餐廳周邊停車位", addr: "桃園市中壢區民族路五段140號", query: "巧莊客家小館", fee: "其他", feeText: "依現場公告", tip: "距南方莊園車程短。" },
+  { day: "Day 4", place: "金格 卡司·蒂菈樂園", lot: "園區專用室外停車場", addr: "桃園市蘆竹區大竹北路90-66號（警衛室右轉）", query: "卡司蒂菈樂園", fee: "免費", feeText: "免費停車", tip: "15:30 最後入園，車位多好泊。" },
+  { day: "Day 4", place: "台茂購物中心", lot: "館內 B3 地下／立體停車場", addr: "桃園市蘆竹區南崁路一段112號", query: "台茂購物中心", fee: "折抵", feeText: "下載「台茂 MORE 利卡 APP」消費折抵", tip: "車位多，1F/6F 有充電樁。" },
+  { day: "Day 4可選", place: "馬祖新村文創園區", lot: "龍清街116巷／龍吉二街口小場", addr: "桃園市中壢區龍吉二街155號旁", query: "馬祖新村眷村文創園區", fee: "付費", feeText: "約 NT$20/時", tip: "位較少，後備龍岡路/龍慈路路邊格。" },
+  { day: "Day 4可選", place: "中原文創園區", lot: "園區戶外停車場（城市車旅）", addr: "桃園市中壢區普忠路／忠仁路入口", query: "中原文創園區", fee: "付費", feeText: "平日 NT$10/半時（上限 NT$100）", tip: "免門票、寬敞好行。" },
+  { day: "Day 4", place: "鬪次元（中壢 NOVA 3F）", lot: "NOVA 後方特約／日月亭廣明", addr: "桃園市中壢區中正路389號後方", query: "日月亭 廣明停車場 中壢", fee: "折抵", feeText: "平日約 NT$40/時（發票可折抵）", tip: "非地下室平面車位。" },
+  { day: "Day 4–5", place: "大江購物中心 MetroWalk", lot: "館內大型地下／立體停車場", addr: "桃園市中壢區中園路二段501號", query: "大江購物中心", fee: "免費", feeText: "★ 全年免費停車・不限時！", tip: "雨天寒流＋跨年避人潮神級救星！" },
+  { day: "Day 4–5", place: "承攜行旅 中壢中正館", lot: "同棟共構收費立體停車場", addr: "入口近興建街17號對面（中正路51號同棟）", query: "桃園市中壢區興建街17號", fee: "注意", feeText: "⚠️ 無免費停車！臨停貴，入住問前台優惠價", tip: "泊好車直接行去光南大批發（3–5 分鐘）。" },
+  { day: "Day 5", place: "小叮噹科學主題樂園", lot: "園區大型停車場", addr: "新竹縣新豐鄉康和路199號", query: "小叮噹科學主題樂園", fee: "付費", feeText: "小客車 NT$150/次（50 分內免費）", tip: "元旦假期建議 10:40 前到。" },
+  { day: "Day 5", place: "Global Mall 環球 A19", lot: "館內 B2／B3 地下停車場", addr: "領航北路一段入口（高鐵南路二段352號）", query: "Global Mall 桃園A19", fee: "折抵", feeText: "NT$40/時（消費滿 NT$500 折 1 小時，上限 4 時）", tip: "距華泰 A18 僅 1.6–1.8 km（4–7 分鐘）。" }
+];
+
+const FUN_DATA = [
+  { status: "已排入 Day 4", stCls: "b-ok", name: "台茂購物中心", addr: "桃園市蘆竹區南崁路一段112號", query: "台茂購物中心", tel: "03-222-3272", hrs: "週四 11:00–22:00", note: "6F 誠品生活（文創）＋7F 卡通尼樂園（街機/體能/旋轉木馬）＋美麗新影城＋戶外台茂公園（7歲可爬 10m 網）。" },
+  { status: "已排入 Day 4", stCls: "b-ok", name: "大江購物中心 MetroWalk", addr: "桃園市中壢區中園路二段501號", query: "大江購物中心", tel: "03-486-0999", hrs: "週四 11:00–22:00（五六至 22:30）", note: "4F GiGO 大型電玩（前 SEGA）＋5F SBC 星橋影城＋Woosa 熱鬆餅＋超多不辣餐廳！全年免費停車、全室內唔逼。" },
+  { status: "已排入 Day 4", stCls: "b-ok", name: "鬪次元科技運動（中壢 NOVA 3F）", addr: "桃園市中壢區中正路389號3樓", query: "NOVA 中壢店", tel: "0909-557-254", contactNote: "LINE：@549jpylw（強烈建議先預約）", hrs: "每日 11:00–20:00", note: "「好鬪格子」LED 互動跳格子＋「HADO AR 電子躲避球」（NT$290/30分、NT$480/60分），最接近 VR 體感對戰！" },
+  { status: "已排入 Day 4/5", stCls: "b-ok", name: "光南大批發（中壢中山店）", addr: "桃園市中壢區中山路100號", query: "光南大批發 中壢中山店", tel: "", hrs: "每日 10:00–22:00", note: "距承攜行旅僅 3–5 分鐘步行！文具、動漫/K-Pop 周邊、貼紙印章、雜貨、美妝、台灣零食，16＋7 歲必逛！" },
+  { status: "已排入 Day 5", stCls: "b-ok", name: "Global Mall 環球桃園 A19", addr: "桃園市中壢區高鐵南路二段352號", query: "Global Mall 桃園A19", tel: "03-287-6999", hrs: "每日 11:00–22:00", note: "5F 湯姆熊歡樂世界＋追風奇幻島（含互動 VR 魔法球池、滑梯、蹦床）＋4F 影城。與華泰 A18 分流 2.5 小時超夾！" },
+  { status: "可選 Day 4", stCls: "b-warn", name: "金格 卡司·蒂菈樂園", addr: "桃園市蘆竹區大竹北路90-66號", query: "卡司蒂菈樂園", tel: "03-255-1999", hrs: "週二至日 09:00–17:00（15:30 截入）", note: "長崎蛋糕觀光工廠，蛋糕/糖霜餅乾 DIY＋打卡＋球池扭扭車（門票 NT$250 可折抵、免費停車）。" },
+  { status: "可選 Day 4", stCls: "b-warn", name: "馬祖新村 / 中原文創園區", addr: "中壢區龍吉二街 / 普忠路", query: "馬祖新村眷村文創園區", tel: "", hrs: "週二至日 09/10:00–18:00", note: "免門票！復古眷村文創店、特展、不定期手作（皮革/編織/藍曬），比老街少人舒服好影。" },
+  { status: "額外備選", stCls: "b-info", name: "大魯閣中壢館（迷你保齡球）", addr: "桃園市中壢區環中東路561號", query: "大魯閣中壢館", tel: "", hrs: "24 小時營業", note: "0.66 倍細保齡球（7 歲 130cm 輕鬆拎）＋棒壘球打擊＋投籃／飛鏢機（代幣約 NT$30/枚），夜晚隨時玩得！" },
+  { status: "額外備選", stCls: "b-info", name: "灰象逃脫工作室《盜念》", addr: "桃園市中壢區（中壢火車站附近）", query: "灰象逃脫工作室 中壢", tel: "", hrs: "預約制", note: "無恐怖驚悚之潛行故事密室逃脫，新手／學生友善，16 歲帶全家一起動腦。" },
+  { status: "額外備選", stCls: "b-info", name: "林口三井 OUTLET 二館", addr: "新北市林口區文化二路一段", query: "林口三井 OUTLET 二館", tel: "", hrs: "假日 10:30–22:00", note: "II 館 3F 室內湯姆熊＋湯姆貝貝怪獸車站（0–10 歲）。距中壢較遠（30–40 分鐘）且元旦或多人，僅作後備。" }
+];
+
+const CHECKLIST = [
+  { id: "c1", prio: "必辦", text: "Day 1｜VROOM E-GOKART 改訂 16:00 ＋ 確認 3 場連玩", note: "原訂 17:00，改 16:00 可早 1 小時抵大板根，唔趕 20:30 截單。", tel: "", linkLabel: "開啟導航", query: "VROOM E-GOKART" },
+  { id: "c2", prio: "必辦", text: "Day 1｜大板根晚餐訂位（8 人・19:00）", note: "首選麗宴中餐廳（圓桌，20:30 截單）；後備太子西餐廳。", tel: "02-2674-9228" },
+  { id: "c3", prio: "必辦", text: "Day 2｜鶯歌午餐訂位（8 人・11:35）", note: "首選燧人炊事（後備：喝茶天 02-2678-2782，週二 14:30 截午餐）。", tel: "02-2679-6719" },
+  { id: "c4", prio: "必辦", text: "Day 2｜鶯歌 6 人手拉坯留位（13:00）", note: "首選古早窯（後備：陶趣天堂 02-2679-2014），問清香港順豐運費。", tel: "02-8677-8084" },
+  { id: "c5", prio: "必辦", text: "Day 2｜三峽晚餐訂位（8 人・17:00）", note: "東街日式料理 三峽店（熟食超多！後備：初芯初蒔 02-8672-6001）。", tel: "02-8674-1234" },
+  { id: "c6", prio: "必辦", text: "Day 3｜巧莊客家小館訂位（4 人・18:30）", note: "已確定為 Day 3 晚餐！週三開至 21:00。", tel: "03-420-6490" },
+  { id: "c7", prio: "可選", text: "Day 3｜手信霧隱城 和菓子 DIY 預約", note: "14:40–17:00 入園，門票可全額折抵伴手禮/餐飲。", tel: "03-470-0598" },
+  { id: "c8", prio: "必辦", text: "Day 4｜FB/LINE 私訊草莓園確認 12/31 開園＆紅果", note: "電話無人聽改私訊 323 溫室／愛鴨／蘆竹高架；無回覆直接去卡司蒂菈或台茂。", tel: "" },
+  { id: "c9", prio: "可選", text: "Day 4｜預約 鬪次元科技運動（中壢 NOVA 3F）", note: "LINE：@549jpylw；好鬪格子／HADO AR（20:00 打烊）。", tel: "0909-557-254" },
+  { id: "c10", prio: "可選", text: "Day 4｜卡司·蒂菈樂園 DIY 名額確認", note: "15:30 最後入園，免費停車，視南方莊園幾點出發。", tel: "03-255-1999" },
+  { id: "c11", prio: "必辦", text: "Day 5｜元旦餐廳 Inline 預訂（4 人）", note: "置地廣場（這一小鍋/點點心）＆ A19／華泰（華漾 03-273-8680）。", tel: "03-287-5862" },
+  { id: "c12", prio: "必辦", text: "Day 4–5｜承攜行旅入住問前台停車優惠價", note: "無免費停車，立體場入口近興建街 17 號對面。", tel: "" },
+  { id: "c13", prio: "必辦", text: "行前｜下載「台茂 MORE 利卡 APP」", note: "方便 Day 4 館內消費折抵停車費。", tel: "" }
+];
+
+const PACKING = [
+  { id: "p1", text: "🏊 泳帽 ＋ 緊身泳衣／泳褲（4 人必帶）", note: "南方莊園水療規定極嚴，無泳帽唔畀落水！" },
+  { id: "p2", text: "🧥 厚防風保暖褸、冷帽、厚襪、防水手套", note: "1/1 元旦 13–18°C 風大微雨＋小叮噹雪場 -3°C~-8°C。" },
+  { id: "p3", text: "☔ 輕便摺疊遮（4 把）＋ 暖包備用", note: "12/28、12/31、1/1 局部短暫雨；華泰為戶外商場。" },
+  { id: "p4", text: "📬 寫低【香港中英文收件地址＋電話】", note: "Day 2 古早窯／陶趣天堂窯燒 3–4 週後順豐寄香港。" },
+  { id: "p5", text: "🪪 護照、國際車牌、駕照、較長充電線", note: "VROOM 報到備查；承攜行旅部分房型床頭無插座。" },
+  { id: "p6", text: "🧳 確認 5 人車尾箱放到 4 人行李", note: "Day 1 行李跟車去景點，貴重物品隨身攜帶！" }
+];
+
+const EXCLUDED = [
+  { name: "螞蟻帝國 / 台灣螞蟻生態博物館", why: "2026/12/7–12/31 平日及 1/1 元旦休館（整趟無一日有開）" },
+  { name: "厚道飲食店（鶯歌）/ 彰鶯肉圓 / 新旺集瓷", why: "每週二固定公休（撞 Day 2）" },
+  { name: "富貴陶園餐廳（鶯歌）", why: "餐廳已歇業，轉型純藝廊且週一二館休" },
+  { name: "鄭記三角豬血糕（三峽）", why: "常見週二或週三公休，勿專程排隊" },
+  { name: "游記百年油飯（大溪）", why: "每週二、三固定公休（撞 Day 3）" },
+  { name: "雄獅文具-想像力製造所（龍潭）", why: "每週三休；週四決定取消，多留時間玩南方莊園" },
+  { name: "桃園市立圖書館新總館（主館）", why: "12/31 為 12 月最後週四＝每月清館休館日" },
+  { name: "祥儀機器人夢工廠", why: "平日非寒暑假僅接 20 人以上團體，不接散客" },
+  { name: "2027 桃園跨年晚會（A16 橫山站）", why: "12/31 15:00 起五結路封路，唔去逼人＋勿揸車行近 A16" },
+  { name: "中壢觀光夜市（跨年尖峰）", why: "簡師傅/排骨酥偏辣重口＋跨年人多，改大江跨年晚餐" },
+  { name: "東麓瀑布 / 滿月圓 / 永安漁港", why: "東麓無步道近看＋山路窄；滿月圓/永安因天氣冷已取消" }
+];
+
+// ===================== STATE & HELPERS =====================
+const STORE_KEY = "tw_trip_v7_checks";
+let checked = {};
+try { checked = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { checked = {}; }
+function saveChecks() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(checked)); } catch (e) {}
+}
+
+let activeDay = 1;
+let foodDay = "all";
+let foodCat = "all";
+let parkFilter = "all";
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(`已複製${label}！`);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showToast(`已複製${label}！`);
+  }
+}
+
+// Bottom Sheet
+const backdrop = document.getElementById("sheetBackdrop");
+const sheetTitle = document.getElementById("sheetTitle");
+const sheetBody = document.getElementById("sheetBody");
+
+function openSheet(title, html) {
+  sheetTitle.textContent = title;
+  sheetBody.innerHTML = html;
+  backdrop.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeSheet() {
+  backdrop.classList.remove("open");
+  document.body.style.overflow = "";
+}
+document.getElementById("sheetClose").addEventListener("click", closeSheet);
+backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+function showAddressSheet(item) {
+  const dest = item.query || item.addr || item.name;
+  openSheet(`📍 ${item.name || item.title}`, `
+    <div class="sheet-box">
+      <div class="sheet-label">地址 / 導航地點</div>
+      <div class="sheet-val">${esc(item.addr || dest)}</div>
+    </div>
+    ${item.hours || item.hrs ? `<div class="sheet-box"><div class="sheet-label">營業時間 / 備註</div><div class="sheet-val" style="font-size:13.5px;font-weight:600;">${esc(item.hours || item.hrs)}</div></div>` : ""}
+    <div class="sheet-btn-stack">
+      <a class="sheet-cta primary" href="${MAPS_DIR(dest)}" target="_blank" rel="noopener noreferrer">🧭 Google Maps 駕車路線</a>
+      <a class="sheet-cta" href="${MAPS_SEARCH(dest)}" target="_blank" rel="noopener noreferrer">🗺️ 在 Google Maps 查看位置</a>
+      <button class="sheet-cta" data-copy="${esc(item.addr || dest)}" data-copy-lbl="地址">📋 複製地址</button>
+    </div>
+  `);
+}
+
+function showContactSheet(item) {
+  const telClean = (item.tel || "").replace(/[^0-9+]/g, "");
+  const hasTel = telClean.length >= 6;
+  openSheet(`📞 ${item.name || item.title}`, `
+    <div class="sheet-box">
+      <div class="sheet-label">聯絡電話</div>
+      <div class="sheet-val">${hasTel ? esc(item.tel) : "未列市話（請查官方粉專 / 現場）"}</div>
+    </div>
+    ${item.contactNote ? `<div class="sheet-box"><div class="sheet-label">預約 / 聯絡貼士</div><div class="sheet-val" style="font-size:13.5px;font-weight:600;">${esc(item.contactNote)}</div></div>` : ""}
+    ${item.hours || item.hrs ? `<div class="sheet-box"><div class="sheet-label">營業時間 / 公休</div><div class="sheet-val" style="font-size:13.5px;font-weight:600;">${esc(item.hours || item.hrs)}</div></div>` : ""}
+    <div class="sheet-btn-stack">
+      ${hasTel ? `<a class="sheet-cta call" href="tel:${telClean}">📞 直接撥打 ${esc(item.tel)}</a>` : ""}
+      ${hasTel ? `<button class="sheet-cta" data-copy="${esc(item.tel)}" data-copy-lbl="電話">📋 複製電話號碼</button>` : ""}
+      <a class="sheet-cta" href="${MAPS_SEARCH((item.name || item.title) + ' 台灣')}" target="_blank" rel="noopener noreferrer">🔎 Google 搜尋店家最新動態</a>
+    </div>
+  `);
+}
+
+// Delegated click handler for copy & modal buttons
+document.addEventListener("click", (e) => {
+  const copyBtn = e.target.closest("[data-copy]");
+  if (copyBtn) {
+    copyText(copyBtn.dataset.copy, copyBtn.dataset.copyLbl || "");
+    return;
+  }
+  const addrBtn = e.target.closest("[data-action='addr']");
+  if (addrBtn) {
+    showAddressSheet(JSON.parse(addrBtn.dataset.item));
+    return;
+  }
+  const telBtn = e.target.closest("[data-action='tel']");
+  if (telBtn) {
+    showContactSheet(JSON.parse(telBtn.dataset.item));
+    return;
+  }
+});
+
+function actionRow(obj, showTel = true) {
+  const payload = esc(JSON.stringify({
+    name: obj.name || obj.title,
+    addr: obj.addr || "",
+    query: obj.query || obj.addr || obj.name || obj.title,
+    tel: obj.tel || "",
+    contactNote: obj.contactNote || "",
+    hours: obj.hours || obj.hrs || ""
+  }));
+  const dest = obj.query || obj.addr || obj.name || obj.title;
+  const hasTel = (obj.tel || "").replace(/[^0-9+]/g, "").length >= 6;
+  return `
+    <div class="actions ${showTel ? "" : "two"}">
+      <button class="act-btn" data-action="addr" data-item="${payload}">📍 地址</button>
+      <a class="act-btn map" href="${MAPS_DIR(dest)}" target="_blank" rel="noopener noreferrer">🧭 駕車導航</a>
+      ${showTel ? `<button class="act-btn contact ${hasTel ? "" : "disabled"}" data-action="tel" data-item="${payload}">📞 ${hasTel ? "聯絡" : "資訊"}</button>` : ""}
+    </div>
+  `;
+}
+
+// ===================== COUNTDOWN =====================
+function initCountdown() {
+  const pill = document.getElementById("countdownPill");
+  const now = new Date();
+  const start = new Date("2026-12-28T00:00:00+08:00");
+  const end = new Date("2027-01-02T23:59:59+08:00");
+  const diffDays = Math.ceil((start - now) / 86400000);
+  if (now < start) {
+    pill.textContent = diffDays <= 0 ? "就快出發！" : `倒數 ${diffDays} 天`;
+  } else if (now <= end) {
+    const dNum = Math.floor((now - start) / 86400000) + 1;
+    pill.textContent = `旅程第 ${dNum} 天`;
+    activeDay = Math.min(6, Math.max(1, dNum));
+  } else {
+    pill.textContent = "回憶收藏版";
+  }
+}
+
+// ===================== RENDER ITINERARY =====================
+function renderItinerary() {
+  const pillWrap = document.getElementById("dayPills");
+  pillWrap.innerHTML = DAYS.map(d =>
+    `<button class="pill-btn ${d.id === activeDay ? "active" : ""}" data-day="${d.id}">${d.label}・${d.sub.split(" ")[0]}</button>`
+  ).join("");
+  pillWrap.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeDay = Number(btn.dataset.day);
+      renderItinerary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  const day = DAYS.find(d => d.id === activeDay);
+  const backups = FOOD_DATA.filter(f => f.day === activeDay && (f.cat === "後備" || f.cat === "熱甜品" || f.cat === "陶藝"));
+  const hotelObj = { name: day.hotelName, addr: day.hotelAddr, query: day.hotelAddr, tel: day.hotelTel, contactNote: day.hotelMeta };
+
+  let html = `
+    <div class="day-hero">
+      <div class="day-hero-top">
+        <div>
+          <div class="day-label">${esc(day.label)}・${esc(day.sub)}｜${esc(day.people)}</div>
+          <h2 class="day-title">${esc(day.area)}</h2>
+        </div>
+        <div class="weather-box">${esc(day.weather).replace(/\n/g, "<br>")}</div>
+      </div>
+      ${day.alerts.map(a => `<div class="hero-alert">${esc(a)}</div>`).join("")}
+      ${day.tips.map(t => `<div class="hero-tip">💡 ${esc(t)}</div>`).join("")}
+      <div class="hero-hotel">
+        <div><strong>🏨 ${esc(day.hotelName)}</strong><br>${esc(day.hotelMeta)}</div>
+        <button class="hero-jump-btn" data-action="addr" data-item="${esc(JSON.stringify(hotelObj))}">🏨 導航返酒店</button>
+      </div>
+    </div>
+    <div class="section-hdr">當日行程時間線 <span class="count">${day.stops.length} 站</span></div>
+  `;
+
+  day.stops.forEach((s, i) => {
+    const bCls = s.badge ? `b-${s.badge[1]}` : "";
+    html += `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="time-pill">${esc(s.time)}</span>
+            <h3 class="card-title">${s.icon} ${esc(s.title)}</h3>
+          </div>
+          ${s.badge ? `<span class="badge ${bCls}">${esc(s.badge[0])}</span>` : ""}
+        </div>
+        ${s.tags ? `<div class="card-tags">${s.tags.map(t => `<span class="badge b-gray">${esc(t)}</span>`).join("")}</div>` : ""}
+        <p class="card-note">${esc(s.note)}</p>
+        ${s.hours ? `<p class="card-hours">🕒 ${esc(s.hours)}</p>` : ""}
+        ${actionRow(s)}
+      </div>
+      ${s.driveNext && i < day.stops.length - 1 ? `<div class="drive-connector">🚗 車程：${esc(s.driveNext)}</div>` : ""}
+    `;
+  });
+
+  if (backups.length) {
+    html += `
+      <details class="details-acc">
+        <summary>
+          <span>🔄 查看 ${day.label} 後備餐廳・熱甜品・陶藝（${backups.length} 個）</span>
+          <span>▾</span>
+        </summary>
+        <div class="details-body">
+          ${backups.map(b => renderFoodCard(b, true)).join("")}
+        </div>
+      </details>
+    `;
+  }
+
+  document.getElementById("dayContent").innerHTML = html;
+}
+
+// ===================== RENDER FOOD =====================
+function renderFoodCard(f, compact = false) {
+  const catCls = f.cat === "首選" ? "b-ok" : f.cat === "後備" ? "b-warn" : f.cat === "熱甜品" ? "b-info" : f.cat === "陶藝" ? "b-primary" : "b-gray";
+  return `
+    <div class="card ${f.cat === "後備" ? "backup" : ""}">
+      <div class="card-head">
+        <div>
+          ${compact ? "" : `<span class="badge b-primary" style="margin-bottom:4px;">Day ${f.day}・${esc(f.meal)}</span>`}
+          <h3 class="card-title">${esc(f.name)}</h3>
+        </div>
+        <span class="badge ${catCls}">${esc(f.cat)}</span>
+      </div>
+      <div class="card-tags">
+        <span class="badge b-gray">👥 ${esc(f.people)}</span>
+        <span class="badge b-gray">${esc(f.meal)}</span>
+      </div>
+      <p class="card-note">${esc(f.note)}</p>
+      <p class="card-hours">🕒 ${esc(f.hrs)}</p>
+      ${actionRow(f)}
+    </div>
+  `;
+}
+
+function renderFood() {
+  const days = [["all", "全部日子"], [1, "D1"], [2, "D2(8人)"], [3, "D3"], [4, "D4"], [5, "D5"], [6, "D6"]];
+  document.getElementById("foodDayPills").innerHTML = days.map(([k, l]) =>
+    `<button class="pill-btn ${String(foodDay) === String(k) ? "active" : ""}" data-fday="${k}">${l}</button>`
+  ).join("");
+  document.querySelectorAll("[data-fday]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      foodDay = btn.dataset.fday;
+      renderFood();
+    });
+  });
+
+  const cats = ["all", "首選", "後備", "熱甜品", "陶藝", "便利店"];
+  document.getElementById("foodCatPills").innerHTML = cats.map(c =>
+    `<button class="pill-btn sub ${foodCat === c ? "active" : ""}" data-fcat="${c}">${c === "all" ? "全部類型" : c}</button>`
+  ).join("");
+  document.querySelectorAll("[data-fcat]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      foodCat = btn.dataset.fcat;
+      renderFood();
+    });
+  });
+
+  const q = (document.getElementById("foodSearch").value || "").trim().toLowerCase();
+  const filtered = FOOD_DATA.filter(f => {
+    if (foodDay !== "all" && String(f.day) !== String(foodDay)) return false;
+    if (foodCat !== "all" && f.cat !== foodCat) return false;
+    if (q) {
+      const hay = `${f.name} ${f.addr} ${f.note} ${f.meal} ${f.cat} ${f.people} day ${f.day}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("foodList").innerHTML = filtered.length
+    ? `<div class="section-hdr">搜尋結果（全部唔辣） <span class="count">${filtered.length} 間</span></div>` + filtered.map(f => renderFoodCard(f)).join("")
+    : `<div class="empty-state">找不到符合條件的餐廳或甜品店，試下清除篩選條件。</div>`;
+}
+document.getElementById("foodSearch").addEventListener("input", renderFood);
+
+// ===================== RENDER PARKING & REST STOPS =====================
+function renderDrive() {
+  const filters = [["all", "全部"], ["免費", "免費停車"], ["折抵", "可折抵"], ["付費", "付費場"], ["注意", "⚠️ 無免費"]];
+  document.getElementById("parkFilterPills").innerHTML = filters.map(([k, l]) =>
+    `<button class="pill-btn sub ${parkFilter === k ? "active" : ""}" data-pfilt="${k}">${l}</button>`
+  ).join("");
+  document.querySelectorAll("[data-pfilt]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      parkFilter = btn.dataset.pfilt;
+      renderDrive();
+    });
+  });
+
+  const q = (document.getElementById("parkSearch").value || "").trim().toLowerCase();
+
+  // Rest stops
+  const restFiltered = REST_STOPS.filter(r => {
+    if (!q) return true;
+    return `${r.leg} ${r.name} ${r.addr} ${r.note} ${r.tag}`.toLowerCase().includes(q);
+  });
+  document.getElementById("restStopsSection").innerHTML = restFiltered.length ? `
+    <div class="section-hdr">🛣️ 長車程休息站・應急廁所・加油站 <span class="count">${restFiltered.length} 站</span></div>
+    ${restFiltered.map(r => `
+      <div class="card highlight-rest">
+        <div class="card-head">
+          <div>
+            <span class="badge b-info" style="margin-bottom:4px;">${esc(r.leg)}</span>
+            <h3 class="card-title">${esc(r.name)}</h3>
+          </div>
+          <span class="badge ${r.tag.includes("加油") ? "b-warn" : "b-ok"}">${esc(r.tag)}</span>
+        </div>
+        <p class="card-note">${esc(r.note)}</p>
+        <p class="card-hours">🕒 ${esc(r.hours)}</p>
+        ${actionRow({ name: r.name, addr: r.addr, query: r.query, tel: r.tel, hours: r.hours, contactNote: r.note }, !!r.tel)}
+      </div>
+    `).join("")}
+  ` : "";
+
+  // Parking
+  const parkFiltered = PARKING_DATA.filter(p => {
+    if (parkFilter !== "all" && p.fee !== parkFilter) return false;
+    if (q) {
+      return `${p.day} ${p.place} ${p.lot} ${p.addr} ${p.feeText} ${p.tip}`.toLowerCase().includes(q);
+    }
+    return true;
+  });
+  document.getElementById("parkingList").innerHTML = parkFiltered.length ? `
+    <div class="section-hdr">🅿️ 各景點泊車地點建議 <span class="count">${parkFiltered.length} 處</span></div>
+    ${parkFiltered.map(p => {
+      const cls = p.fee === "免費" ? "highlight-free" : p.fee === "注意" ? "highlight-warn" : "";
+      const bCls = p.fee === "免費" ? "b-ok" : p.fee === "注意" ? "b-alert" : p.fee === "折抵" ? "b-info" : "b-gray";
+      return `
+        <div class="card ${cls}">
+          <div class="card-head">
+            <div>
+              <span class="badge b-primary" style="margin-bottom:4px;">${esc(p.day)}</span>
+              <h3 class="card-title">${esc(p.place)}</h3>
+              <p class="card-sub">推薦：<strong>${esc(p.lot)}</strong></p>
+            </div>
+            <span class="badge ${bCls}">${esc(p.fee)}</span>
+          </div>
+          <p class="card-note">💰 ${esc(p.feeText)}<br>💡 ${esc(p.tip)}</p>
+          ${actionRow({ name: `${p.place}－${p.lot}`, addr: p.addr, query: p.query, hours: p.feeText }, false)}
+        </div>
+      `;
+    }).join("")}
+  ` : `<div class="empty-state">找不到符合條件的停車場。</div>`;
+}
+document.getElementById("parkSearch").addEventListener("input", renderDrive);
+
+// ===================== RENDER FUN =====================
+function renderFun() {
+  document.getElementById("funContent").innerHTML = `
+    <div class="section-hdr">🎮 室內 Mall・文創・手作 DIY・AR／打機 <span class="count">${FUN_DATA.length} 個</span></div>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:0 2px 12px;">全部針對 7 歲（130cm）＋ 16 歲挑選，尤其適合 12/31–1/1 轉涼微雨天，避開戶外逼人。</p>
+    ${FUN_DATA.map(f => `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">${esc(f.name)}</h3>
+          </div>
+          <span class="badge ${f.stCls}">${esc(f.status)}</span>
+        </div>
+        <p class="card-note">${esc(f.note)}</p>
+        <p class="card-hours">🕒 ${esc(f.hrs)}</p>
+        ${actionRow(f)}
+      </div>
+    `).join("")}
+  `;
+}
+
+// ===================== RENDER REMINDERS & CHECKLIST =====================
+function renderRemind() {
+  const allItems = [...CHECKLIST, ...PACKING];
+  const doneCount = allItems.filter(x => checked[x.id]).length;
+  const pct = Math.round((doneCount / allItems.length) * 100);
+
+  document.getElementById("remindContent").innerHTML = `
+    <div class="progress-card">
+      <div class="progress-top">
+        <span>出發前準備進度：${doneCount} / ${allItems.length}（${pct}%）</span>
+        <button class="reset-link" id="resetChecks">重設剔選</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+    </div>
+
+    <div class="section-hdr">📞 預約＆聯絡 Checklist <span class="count">${CHECKLIST.length} 項</span></div>
+    ${CHECKLIST.map(item => {
+      const isDone = !!checked[item.id];
+      const telClean = (item.tel || "").replace(/[^0-9+]/g, "");
+      return `
+        <div class="check-item ${isDone ? "done" : ""}" data-cid="${item.id}">
+          <div class="check-box">✓</div>
+          <div class="check-body">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+              <span class="badge ${item.prio === "必辦" ? "b-alert" : "b-info"}">${esc(item.prio)}</span>
+            </div>
+            <div class="check-text">${esc(item.text)}</div>
+            <div class="check-note">${esc(item.note)}</div>
+            <div class="check-actions">
+              ${telClean ? `<a class="mini-btn" href="tel:${telClean}" onclick="event.stopPropagation()">📞 ${esc(item.tel)}</a>` : ""}
+              ${item.query ? `<a class="mini-btn" href="${MAPS_DIR(item.query)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🧭 導航</a>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("")}
+
+    <div class="section-hdr">🧳 必帶打包提醒 <span class="count">${PACKING.length} 項</span></div>
+    ${PACKING.map(item => {
+      const isDone = !!checked[item.id];
+      return `
+        <div class="check-item ${isDone ? "done" : ""}" data-cid="${item.id}">
+          <div class="check-box">✓</div>
+          <div class="check-body">
+            <div class="check-text">${esc(item.text)}</div>
+            <div class="check-note">${esc(item.note)}</div>
+          </div>
+        </div>
+      `;
+    }).join("")}
+
+    <div class="section-hdr">🚨 台灣緊急及實用電話</div>
+    <div class="emg-grid">
+      <a class="emg-card" href="tel:110"><span class="emg-num">110</span><span class="emg-lbl">報警 / 交通事故</span></a>
+      <a class="emg-card" href="tel:119"><span class="emg-num">119</span><span class="emg-lbl">救護車 / 火警</span></a>
+      <a class="emg-card" href="tel:1968"><span class="emg-num">1968</span><span class="emg-lbl">高速公路即時路況</span></a>
+      <a class="emg-card" href="tel:1999"><span class="emg-num">1999</span><span class="emg-lbl">桃園/新北市民服務</span></a>
+    </div>
+
+    <div class="section-hdr">❌ 已避開・公休・歇業・取消清單 <span class="count">${EXCLUDED.length} 項</span></div>
+    ${EXCLUDED.map(ex => `
+      <div class="excluded-card">
+        <div class="excluded-title">${esc(ex.name)}</div>
+        <div class="excluded-why">${esc(ex.why)}</div>
+      </div>
+    `).join("")}
+  `;
+
+  document.querySelectorAll("[data-cid]").forEach(el => {
+    el.addEventListener("click", () => {
+      const id = el.dataset.cid;
+      checked[id] = !checked[id];
+      saveChecks();
+      renderRemind();
+    });
+  });
+
+  document.getElementById("resetChecks").addEventListener("click", () => {
+    checked = {};
+    saveChecks();
+    renderRemind();
+    showToast("已重設所有剔選！");
+  });
+}
+
+// ===================== TAB SWITCHING =====================
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${tab}`));
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+});
+
+// ===================== INIT =====================
+initCountdown();
+renderItinerary();
+renderFood();
+renderDrive();
+renderFun();
+renderRemind();
+</script>
+</body>
+</html>
